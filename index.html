@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PagaQR · La seguridad de cada cobro CoDi</title>
+<meta name="description" content="SDK de código abierto para cobrar con CoDi a través de pey, con confirmación verificable y seguridad que se puede comprobar.">
+<meta name="theme-color" content="#05070c">
+<meta property="og:title" content="PagaQR · La seguridad de cada cobro CoDi">
+<meta property="og:description" content="SDK de código abierto para cobrar con CoDi a través de pey. Pruébalo con un centavo real.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pagaqr.github.io/">
+<meta property="og:image" content="https://pagaqr.github.io/portada-video.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<link rel="canonical" href="https://pagaqr.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%230a84ff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #05070c;
+    --bg2: #0a0e17;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-hi: rgba(255, 255, 255, 0.07);
+    --line: rgba(255, 255, 255, 0.08);
+    --ink: #f5f7fb;
+    --ink2: #a3acbd;
+    --ink3: #6b7487;
+    --blue: #0a84ff;
+    --blue2: #5ac8fa;
+    --green: #34c759;
+    --red: #ff453a;
+    --amber: #ffd60a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --r: 16px;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--sans); background: var(--bg); color: var(--ink);
+    font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--blue2); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: min(var(--max), 100% - 48px); margin-inline: auto; }
+  .mono { font-family: var(--mono); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Fondo: rejilla viva y halos */
+  .sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .sky::before {
+    content: ""; position: absolute; inset: -50%;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 55% 45% at 50% 30%, #000 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 55% 45% at 50% 30%, #000 20%, transparent 70%);
+    animation: drift 40s linear infinite;
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .glow.a { width: 620px; height: 620px; left: -160px; top: -200px; background: radial-gradient(circle, rgba(10,132,255,.55), transparent 65%); animation: float 18s ease-in-out infinite; }
+  .glow.b { width: 520px; height: 520px; right: -140px; top: 120px; background: radial-gradient(circle, rgba(52,199,89,.35), transparent 65%); animation: float 22s ease-in-out infinite reverse; }
+  @keyframes drift { to { transform: translate(56px, 56px); } }
+  @keyframes float { 50% { transform: translate(40px, 60px) scale(1.08); } }
+
+  /* Encabezado */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    padding-top: env(safe-area-inset-top);
+    background: rgba(5,7,12,.72); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+  nav ul { display: flex; gap: 28px; list-style: none; font-size: 14px; color: var(--ink2); }
+  nav a:hover { color: var(--ink); }
+
+  /* Botones */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 48px; min-width: 88px; padding: 0 22px; border-radius: 12px;
+    font: 600 15px/1 var(--sans); white-space: nowrap; cursor: pointer; border: 0;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(10,132,255,.35); }
+  .btn-primary:hover { background: #2b95ff; box-shadow: 0 8px 28px rgba(10,132,255,.5); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.18); }
+  .btn-ghost:hover { background: rgba(255,255,255,.06); }
+  .btn-sm { height: 40px; padding: 0 16px; font-size: 14px; }
+
+  /* Héroe */
+  .hero { padding: 88px 0 72px; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+  .hero-grid > *, .problem > *, .stats > *, .api > *, .sec > *, .try > *, .who > * { min-width: 0; }
+  h1 {
+    margin: 0 0 20px; font-size: clamp(42px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800;
+  }
+  .grad { background: linear-gradient(100deg, #fff 10%, var(--blue2) 45%, var(--green) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink2); max-width: 560px; }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 28px; }
+  .term {
+    display: flex; align-items: center; gap: 12px; max-width: 560px; padding: 6px 6px 6px 16px;
+    background: #0b0f18; border: 1px solid var(--line); border-radius: 12px;
+    font: 14px/1.4 var(--mono); color: #d6dbe6;
+  }
+  .term code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .term code::-webkit-scrollbar { display: none; }
+  .term .p { color: var(--green); }
+  .copy { height: 40px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; }
+  .copy:hover { color: var(--ink); background: var(--card-hi); }
+  .hint { margin-top: 10px; font-size: 13px; color: var(--ink3); }
+
+  /* Checkout animado */
+  .device {
+    position: relative; justify-self: center; width: min(360px, 100%);
+    padding: 22px; border-radius: 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 40px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.02) inset, 0 0 80px rgba(10,132,255,.15);
+  }
+  .device::before { content: ""; position: absolute; inset: -1px; border-radius: 28px; padding: 1px; background: conic-gradient(from var(--a, 0deg), transparent 0 70%, var(--blue2), var(--green), transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; }
+  @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --a: 360deg; } }
+  .ck-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ink2); }
+  .ck-head b { font-size: 22px; color: var(--ink); letter-spacing: -.02em; }
+  .ck-merchant { margin-top: 4px; font-size: 13px; color: var(--ink3); }
+  .qr-box { position: relative; width: 190px; height: 190px; padding: 12px; border-radius: 14px; background: #fff; overflow: hidden; }
+  .qr { display: grid; grid-template-columns: repeat(21, 1fr); width: 100%; height: 100%; }
+  .qr span { background: #0b0f18; }
+  .qr span.o { background: transparent; }
+  .scan { position: absolute; left: 0; right: 0; height: 36px; top: -36px; background: linear-gradient(180deg, transparent, rgba(10,132,255,.45), transparent); animation: scan 2.6s ease-in-out infinite; }
+  @keyframes scan { 0% { top: -36px; } 100% { top: 100%; } }
+  .paid { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(52,199,89,.96); opacity: 0; transform: scale(.9); transition: opacity .4s ease, transform .4s cubic-bezier(.2,.9,.3,1.3); }
+  .paid svg { width: 76px; height: 76px; }
+  .device.is-paid .paid { opacity: 1; transform: scale(1); }
+  .device.is-paid .scan, .device.is-fake .scan { display: none; }
+  .fake { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,69,58,.95); opacity: 0; transform: scale(.9); transition: opacity .3s ease, transform .3s cubic-bezier(.2,.9,.3,1.3); }
+  .fake svg { width: 70px; height: 70px; }
+  .device.is-fake .fake { opacity: 1; transform: scale(1); }
+  .device.is-fake .qr-box { animation: shake .45s ease; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .device.is-fake .status { background: rgba(255,69,58,.15); color: #ff9d96; }
+  .device.is-fake .status i { background: var(--red); box-shadow: 0 0 10px var(--red); animation: none; }
+  .status { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; background: var(--card); font-weight: 600; font-size: 15px; transition: background .3s, color .3s; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: blink 1.2s ease-in-out infinite; }
+  .device.is-paid .status { background: rgba(52,199,89,.15); color: #8ff0a8; }
+  .device.is-paid .status i { background: var(--green); box-shadow: 0 0 10px var(--green); animation: none; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .tl { list-style: none; margin-top: 14px; display: grid; gap: 8px; }
+  .tl li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 13px; color: var(--ink2); opacity: .25; transform: translateY(4px); transition: opacity .35s ease, transform .35s ease; }
+  .tl li b { color: var(--ink); font-weight: 600; }
+  .tl li.on { opacity: 1; transform: none; }
+  .tl .t { font-weight: 600; white-space: nowrap; }
+  .tl .t.no { color: #ff9d96; }
+  .tl .t.ok { color: #8ff0a8; }
+
+  /* Cada renglón aparece hasta que le toca, con un destello. */
+  .tl li { opacity: 1; transform: none; min-height: 40px; }
+  .tl li > * { opacity: 0; transform: translateX(-10px); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+  .tl li > .t { transform: translateX(10px); transition-delay: .12s; }
+  .tl li.on > * { opacity: 1; transform: none; }
+  .tl li.on { animation: row .9s ease; }
+  @keyframes row { 0% { background: rgba(90,200,250,.28); } }
+  .tl li.bad.on { animation-name: row-bad; } @keyframes row-bad { 0% { background: rgba(255,69,58,.4); } }
+  .tl li.good.on { animation-name: row-good; } @keyframes row-good { 0% { background: rgba(52,199,89,.4); } }
+  /* Aviso que entra como notificación: el falso y el real se ven iguales hasta comprobarlos. */
+  .toast { position: absolute; z-index: 2; top: -34px; left: 16px; right: 16px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #1b2232; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 18px 40px rgba(0,0,0,.55); font-size: 13px; line-height: 1.3; opacity: 0; transform: translateY(-26px) scale(.94); transition: opacity .3s ease, transform .55s cubic-bezier(.2,.9,.3,1.25), border-color .3s, background .3s; }
+  .toast.in { opacity: 1; transform: none; }
+  .toast .bell { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(10,132,255,.2); }
+  .toast .bell svg { width: 18px; height: 18px; }
+  .toast.in .bell svg { animation: ring .7s .25s ease; transform-origin: 50% 10%; }
+  @keyframes ring { 20% { transform: rotate(18deg); } 45% { transform: rotate(-15deg); } 70% { transform: rotate(8deg); } }
+  .toast b { display: block; }
+  .toast .msg { flex: 1; min-width: 0; color: var(--ink2); }
+  .toast .msg b { color: var(--ink); }
+  .toast .v { flex: none; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.1); color: var(--ink2); transition: background .3s, color .3s; }
+  .toast.no { border-color: rgba(255,69,58,.7); background: #2a1a20; } .toast.no .v { background: var(--red); color: #fff; }
+  .toast.yes { border-color: rgba(52,199,89,.7); background: #16281f; } .toast.yes .v { background: var(--green); color: #05130a; }
+  /* Barra que corre mientras se comprueba con pey. */
+  .status { position: relative; overflow: hidden; }
+  .status::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--blue2); transform: scaleX(0); transform-origin: left; }
+  .device.is-checking .status::after { animation: check-bar 1.4s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes check-bar { to { transform: scaleX(1); } }
+  .device.is-checking .scan { animation-duration: .7s; }
+  /* Resultado: la ✕ y la palomita se dibujan, y el verde se expande. */
+  .fake path { stroke-dasharray: 40 60; stroke-dashoffset: 43; }
+  .device.is-fake .fake path { animation: draw .45s .15s ease forwards; }
+  .paid path { stroke-dasharray: 24 60; stroke-dashoffset: 27; }
+  .device.is-paid .paid path { animation: draw .5s .2s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .device { transition: box-shadow .5s ease; }
+  .device.is-fake { box-shadow: 0 40px 80px rgba(0,0,0,.5), 0 0 90px rgba(255,69,58,.35); }
+  .device.is-paid { box-shadow: 0 40px 80px rgba(0,0,0,.5), 0 0 110px rgba(52,199,89,.4); }
+  .qr-wrap { position: relative; width: 190px; margin: 18px auto 16px; }
+  .wave { position: absolute; inset: 0; border-radius: 24px; border: 2px solid var(--green); opacity: 0; pointer-events: none; }
+  .device.is-paid .wave { animation: wave 1.3s ease-out; }
+  .device.is-paid .wave + .wave { animation-delay: .25s; }
+  @keyframes wave { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.75); } }
+
+  /* Cifras */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat { padding: 24px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
+  .stat .n { font-size: clamp(34px, 4vw, 46px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .stat .n small { font-size: .5em; font-weight: 700; color: var(--ink2); margin-left: 2px; }
+  .stat p { margin-top: 10px; font-size: 14px; color: var(--ink2); }
+  .stat.blue .n { color: var(--blue2); }
+  .stat.green .n { color: var(--green); }
+  .stat { display: flex; flex-direction: column; transition: transform .3s ease, border-color .3s ease, background .3s ease; }
+  .stat:hover { transform: translateY(-4px); border-color: rgba(90,200,250,.45); background: var(--card-hi); }
+  .stat .n { font-size: clamp(40px, 5vw, 60px); }
+  .stat [data-n] { font-variant-numeric: tabular-nums; }
+  .stat .viz { margin-top: auto; padding-top: 18px; }
+  .stat.play .n { animation: pop .6s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.7); transform-origin: left; } }
+  /* $0: el dinero va del banco a la tienda sin parar en medio. */
+  .route { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); }
+  .route .way { position: relative; flex: 1; height: 2px; border-radius: 2px; background: rgba(255,255,255,.16); }
+  .route .way i { position: absolute; top: -4px; left: calc(100% - 10px); width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .stats.on .route .way i { animation: travel 2.4s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes travel { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 85% { left: calc(100% - 10px); opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+  /* 52/52: cada cuadro se rompe en rojo y la prueba lo detecta en azul. */
+  .cells { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; }
+  .cells i { aspect-ratio: 1; border-radius: 2px; background: var(--blue2); }
+  .stat.play .cells i { animation: crack .9s calc(var(--i) * 34ms) ease both; }
+  @keyframes crack { 0% { background: rgba(255,255,255,.1); transform: scale(1); } 35% { background: var(--red); transform: scale(1.35) rotate(12deg); } 65% { background: var(--red); transform: scale(.8); } 100% { background: var(--blue2); transform: none; } }
+  /* 88.9 %: la barra se llena y deja ver lo que falta. */
+  .fill { height: 10px; border-radius: 10px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .fill i { display: block; height: 100%; width: 88.9%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--green)); transform-origin: left; }
+  .stat.play .fill i { animation: fill 1.8s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes fill { from { transform: scaleX(0); } }
+  /* 1: dos avisos iguales terminan en una sola confirmación. */
+  .merge { position: relative; height: 30px; }
+  .merge span { position: absolute; top: 0; height: 30px; padding: 0 10px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .merge .a, .merge .b { background: rgba(255,255,255,.1); color: var(--ink2); opacity: 0; }
+  .merge .a { left: 0; } .merge .b { right: 0; }
+  .merge .c { left: 50%; transform: translateX(-50%); background: rgba(52,199,89,.18); color: #8ff0a8; }
+  .stat.play .merge .a { animation: from-left 1.7s ease both; }
+  .stat.play .merge .b { animation: from-right 1.7s ease both; }
+  .stat.play .merge .c { animation: one .6s 1.35s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes from-left { 0% { opacity: 0; left: -12px; } 20%, 50% { opacity: 1; left: 0; } 85% { opacity: 1; left: 22%; } 100% { opacity: 0; left: 26%; } }
+  @keyframes from-right { 0% { opacity: 0; right: -12px; } 20%, 50% { opacity: 1; right: 0; } 85% { opacity: 1; right: 22%; } 100% { opacity: 0; right: 26%; } }
+  @keyframes one { from { opacity: 0; transform: translateX(-50%) scale(.5); } }
+
+  /* Secciones */
+  section { padding: 96px 0; scroll-margin-top: 64px; }
+  main { scroll-margin-top: 120px; }
+  .alt { background: linear-gradient(180deg, transparent, rgba(255,255,255,.025) 12%, rgba(255,255,255,.025) 88%, transparent); }
+  .kicker { font: 600 13px/1 var(--mono); color: var(--blue2); letter-spacing: .08em; text-transform: uppercase; }
+  h2 { margin: 14px 0 16px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -.035em; font-weight: 800; }
+  .sub { font-size: 18px; color: var(--ink2); max-width: 680px; }
+  .head { margin-bottom: 48px; }
+  .head.center { text-align: center; }
+  .head.center .sub { margin-inline: auto; }
+
+  /* Problema */
+  .problem { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; }
+  .big { padding: 40px; border-radius: 24px; background: linear-gradient(135deg, rgba(255,69,58,.12), rgba(255,255,255,.02)); border: 1px solid rgba(255,69,58,.22); }
+  .big .n { font-size: clamp(44px, 6.5vw, 84px); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .big p { margin-top: 12px; color: var(--ink2); font-size: 18px; }
+  .big .src { margin-top: 24px; font-size: 13px; color: var(--ink3); }
+  .big .src a { text-decoration: underline; text-underline-offset: 3px; }
+  .side { display: grid; gap: 16px; }
+  .card { padding: 28px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
+  .card h3 { font-size: 19px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .card p { color: var(--ink2); font-size: 15px; }
+  .pct { font-size: 56px; font-weight: 800; letter-spacing: -.04em; color: var(--red); line-height: 1; }
+
+  /* Video */
+  .video { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 120px rgba(10,132,255,.18); background: #000; aspect-ratio: 16 / 9; }
+  .video video { width: 100%; height: 100%; }
+  /* El video sale del ancho del texto para verse más grande */
+  .video { width: min(1360px, 100vw - 48px); margin-left: 50%; translate: -50% 0; }
+  @media (max-width: 640px) { .video { width: calc(100vw - 32px); border-radius: 16px; } }
+
+  /* Flujo */
+  .flow { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .flow::before { content: ""; position: absolute; left: 6%; right: 6%; top: 34px; height: 2px; background: linear-gradient(90deg, var(--blue), var(--green)); opacity: .35; }
+  .flow .pulse { position: absolute; top: 29px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px var(--blue2), 0 0 32px var(--blue); opacity: 0; transition: opacity .3s; will-change: transform; }
+  /* Estela que queda encendida por donde pasó la bolita */
+  .flow .trail { position: absolute; top: 34px; left: 0; width: 0; height: 2px; border-radius: 2px; opacity: 0; transition: opacity .7s; background: linear-gradient(90deg, rgba(90,200,250,.25), var(--blue2) 70%, #fff); box-shadow: 0 0 8px var(--blue2), 0 0 22px rgba(10,132,255,.8); }
+  .step { position: relative; text-align: center; }
+  .step .ic { position: relative; z-index: 1; width: 68px; height: 68px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 20px; background: #0d1320; border: 1px solid rgba(255,255,255,.12); transition: transform .35s cubic-bezier(.3,1.6,.5,1), border-color .35s, box-shadow .5s, background .35s; }
+  .step .ic::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--blue2); opacity: 0; pointer-events: none; }
+  .step.hit .ic { transform: translateY(-3px) scale(1.07); background: #0f1b30; border-color: rgba(90,200,250,.85); box-shadow: 0 0 0 4px rgba(10,132,255,.14), 0 0 30px rgba(10,132,255,.6); }
+  .step.hit .ic::after { animation: ping .9s ease-out; }
+  .step.last.hit .ic { transform: translateY(-3px) scale(1.12); background: rgba(52,199,89,.22); border-color: rgba(52,199,89,.95); box-shadow: 0 0 0 6px rgba(52,199,89,.16), 0 0 48px rgba(52,199,89,.7); }
+  .step.last .ic::after { border-color: var(--green); }
+  .step h3 { transition: color .35s; }
+  .step.hit h3 { color: #fff; }
+  @keyframes ping { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.55); } }
+  .step .ic svg { width: 28px; height: 28px; }
+  .step.last .ic { background: rgba(52,199,89,.14); border-color: rgba(52,199,89,.45); box-shadow: 0 0 30px rgba(52,199,89,.3); }
+  .step h3 { font-size: 15px; letter-spacing: -.01em; }
+  .step p { margin-top: 6px; font-size: 13px; color: var(--ink3); }
+  .note { margin-top: 40px; display: flex; gap: 16px; align-items: center; padding: 20px 24px; border-radius: var(--r); background: rgba(255,214,10,.06); border: 1px solid rgba(255,214,10,.2); color: var(--ink2); font-size: 15px; }
+  .note b { color: var(--ink); }
+  .note svg { flex: none; width: 24px; height: 24px; }
+
+  /* API */
+  .api { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .ep { padding: 24px; border-radius: var(--r); background: #0b0f18; border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
+  .ep:hover { border-color: rgba(10,132,255,.4); transform: translateY(-2px); }
+  .ep .line { display: flex; align-items: center; gap: 10px; font: 600 14px var(--mono); }
+  .m { padding: 4px 8px; border-radius: 6px; font: 700 12px var(--mono); letter-spacing: .04em; }
+  .m.post { background: rgba(52,199,89,.15); color: #7ee49a; }
+  .m.get { background: rgba(10,132,255,.15); color: #7cc1ff; }
+  .ep h3 { margin: 16px 0 6px; font-size: 17px; letter-spacing: -.01em; }
+  .ep p { font-size: 14px; color: var(--ink2); }
+
+  /* Seguridad */
+  .sec { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .sec .card { position: relative; overflow: hidden; }
+  .sec .card .n { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 14px; }
+  .sec .card a.more { display: inline-flex; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--blue2); }
+  .sec .card a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .try p a { color: var(--blue2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .meter { margin: 6px 0 4px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .meter.on i { width: var(--w); }
+
+  /* Pruébalo */
+  .try { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .try .card { display: flex; flex-direction: column; }
+  .try .num { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; margin-bottom: 18px; font: 700 16px var(--mono); background: rgba(10,132,255,.14); color: var(--blue2); }
+  .try .card p { flex: 1; }
+  .try .card .go { margin-top: 20px; align-self: flex-start; }
+  .try code { display: block; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #0b0f18; border: 1px solid var(--line); font: 13px/1.4 var(--mono); color: #d6dbe6; overflow-x: auto; white-space: nowrap; }
+
+  /* Para quién */
+  .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .who .ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--card-hi); margin-bottom: 16px; }
+  .who .ic svg { width: 22px; height: 22px; }
+
+  /* Equipo y cierre */
+  .team { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 16px; justify-content: center; }
+  .member { display: flex; align-items: center; gap: 16px; }
+  .avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 20px; background: linear-gradient(135deg, var(--blue), var(--green)); }
+  .member p { font-size: 14px; }
+  .member .h { font: 13px var(--mono); color: var(--ink3); }
+  .final { text-align: center; padding: 56px 24px; border-radius: 28px; background: radial-gradient(ellipse at top, rgba(10,132,255,.25), transparent 60%), var(--card); border: 1px solid rgba(10,132,255,.25); }
+  .final .cta { justify-content: center; margin-bottom: 0; }
+  footer { padding: 48px 0 calc(48px + env(safe-area-inset-bottom)); color: var(--ink3); font-size: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  footer a { color: var(--ink2); }
+  footer a:hover { color: var(--ink); }
+
+  /* Entrada: la frase sola y después la página. Sale sola aunque falle el script. */
+  .intro { display: none; }
+  .intro-on .intro { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; padding: 24px; text-align: center; cursor: pointer; background: #05070c; animation: intro-out .7s 3.6s cubic-bezier(.6,0,.3,1) both; }
+  .intro p { text-wrap: balance; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
+  .intro p + p { margin-top: .35em; }
+  .intro span { display: inline-block; animation: word .6s calc(var(--i) * 110ms + .2s) cubic-bezier(.2,.8,.2,1) both; }
+  .intro .two span { animation-delay: calc(var(--i) * 110ms + 1.35s); color: var(--blue2); }
+  .intro .two span.hit { color: var(--green); }
+  @keyframes word { from { opacity: 0; transform: translateY(.5em); filter: blur(8px); } }
+  @keyframes intro-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; transform: scale(1.06); } }
+  .intro-on header, .intro-on .hero h1, .intro-on .hero .lead, .intro-on .hero .cta, .intro-on .hero .term, .intro-on .hero .hint, .intro-on .device { animation: enter .8s calc(3.75s + var(--o, 0s)) cubic-bezier(.2,.8,.2,1) both; }
+  .intro-on .hero .lead { --o: .1s; } .intro-on .hero .cta { --o: .2s; } .intro-on .hero .term, .intro-on .hero .hint { --o: .3s; } .intro-on .device { --o: .25s; }
+  .intro-on header { animation-name: enter-fade; }
+  @keyframes enter { from { opacity: 0; transform: translateY(26px); } }
+  @keyframes enter-fade { from { opacity: 0; } }
+  .intro-skip .intro { animation: intro-out .3s both; }
+  .intro-skip header, .intro-skip .hero h1, .intro-skip .hero .lead, .intro-skip .hero .cta, .intro-skip .hero .term, .intro-skip .hero .hint, .intro-skip .device { animation-delay: var(--o, 0s); }
+
+  /* Aparición al hacer scroll */
+  .rise { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .rise.on { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .hero-grid, .problem { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .flow { grid-template-columns: repeat(3, 1fr); row-gap: 32px; }
+    .flow::before, .flow .pulse, .flow .trail { display: none; }
+    .try { grid-template-columns: 1fr; }
+    .who { grid-template-columns: repeat(2, 1fr); }
+    nav ul { display: none; }
+  }
+  @media (max-width: 640px) {
+    .wrap { width: calc(100% - 32px); }
+    .hero { padding: 48px 0 40px; }
+    section { padding: 64px 0; }
+    .sec, .team, .who { grid-template-columns: 1fr; }
+    .stat { padding: 18px; }
+    .stats { gap: 12px; }
+    .device { margin-top: 24px; }
+    .flow { grid-template-columns: repeat(2, 1fr); }
+    .cta .btn { flex: 1 1 100%; }
+    .big { padding: 28px; }
+    .card { padding: 20px; }
+    .bar .btn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rise { opacity: 1; transform: none; }
+    .tl li, .tl li > * { opacity: 1; transform: none; }
+    .fake path, .paid path { stroke-dashoffset: 0; }
+    .meter i { width: var(--w); }
+  }
+</style>
+</head>
+<body>
+<script>
+  // La entrada se omite con movimiento reducido o si la liga lleva a una sección. Un clic, una tecla o el scroll la saltan.
+  window.introDone = new Promise(done => {
+    if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    const root = document.documentElement, evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    root.classList.add('intro-on');
+    const end = setTimeout(finish, 4000), clean = setTimeout(clear, 5100);
+    function finish() { evs.forEach(e => removeEventListener(e, skip)); done(); }
+    function clear() { root.classList.remove('intro-on', 'intro-skip'); }
+    function skip() { clearTimeout(end); clearTimeout(clean); root.classList.add('intro-skip'); finish(); setTimeout(clear, 1300); }
+    evs.forEach(e => addEventListener(e, skip, { passive: true }));
+  });
+</script>
+<div class="intro" aria-hidden="true">
+  <p><span style="--i:0">Un</span> <span style="--i:1">problema</span> <span style="--i:2">de</span> <span style="--i:3">todos</span> <span style="--i:4">los</span> <span style="--i:5">días.</span></p>
+  <p class="two"><span style="--i:0">Una</span> <span style="--i:1">solución</span> <span style="--i:2">que</span> <span class="hit" style="--i:3">ya</span> <span class="hit" style="--i:4">cobra.</span></p>
+</div>
+<div class="sky" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#inicio" aria-label="PagaQR, ir al inicio">PagaQR</a>
+    <nav aria-label="Secciones">
+      <ul>
+        <li><a href="#video">Video</a></li>
+        <li><a href="#como-funciona">Cómo funciona</a></li>
+        <li><a href="#api">API de pey</a></li>
+        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#pruebalo">Pruébalo</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://pagaqr-demo.vercel.app" target="_blank" rel="noopener">Abrir la demo</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <!-- Héroe -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>La seguridad de<br><span class="grad">cada cobro CoDi.</span></h1>
+        <p class="lead">Tus clientes pagan desde la app de su banco, sin tarjeta. <b>PagaQR lleva los cobros CoDi de pey a cualquier tienda en línea, con seguridad que se puede comprobar.</b> Rechaza los avisos de pago falsos, y tu dinero nunca pasa por nosotros. Sin comisión agregada, de código abierto y se instala con un comando.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://pagaqr-demo.vercel.app" target="_blank" rel="noopener">Pagar $0.01 en la demo</a>
+          <a class="btn btn-ghost" href="#video">Ver el video · 2:50</a>
+        </div>
+        <div class="term" role="group" aria-label="Comando de instalación">
+          <code><span class="p">$</span> npx -y -p @pagaqr/mcp pagaqr-setup</code>
+          <button class="copy" type="button" data-copy="npx -y -p @pagaqr/mcp pagaqr-setup">Copiar</button>
+        </div>
+        <p class="hint">Un comando agrega PagaQR a una tienda nueva y la publica en Vercel.</p>
+      </div>
+
+      <div class="device" id="device" aria-label="Ilustración de un cobro: PagaQR rechaza un aviso de pago falso y marca el pedido como pagado solo con el pago real" role="img">
+        <div class="toast" id="toast" aria-hidden="true">
+          <span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></span>
+          <span class="msg"><b>Aviso de pago</b>“Ya se pagó $0.01”</span>
+          <span class="v" id="toast-v">¿Real?</span>
+        </div>
+        <div class="ck-head"><span>Pedido de prueba</span><b>$0.01</b></div>
+        <div class="ck-merchant">Pagarás a: Tienda de demostración</div>
+        <div class="qr-wrap" aria-hidden="true"><span class="wave"></span><span class="wave"></span>
+        <div class="qr-box">
+          <div class="qr" id="qr"></div>
+          <div class="scan"></div>
+          <div class="fake"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+          <div class="paid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        </div></div>
+        <div class="status" aria-hidden="true"><i></i><span id="status-text">Esperando tu pago</span></div>
+        <ol class="tl" aria-hidden="true">
+          <li data-k="0"><b>Cobro emitido</b><span class="t">$0.01</span></li>
+          <li data-k="1" class="bad"><b>Aviso falso</b><span class="t no">Rechazado</span></li>
+          <li data-k="2" class="good"><b>Pago real</b><span class="t ok">Comprobado</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cifras -->
+  <div class="wrap">
+    <div class="stats rise">
+      <div class="stat"><div class="n">$0</div><p>de comisión agregada por PagaQR</p>
+        <div class="viz route" aria-hidden="true"><span>Banco</span><span class="way"><i></i></span><span>Tienda</span></div></div>
+      <div class="stat blue"><div class="n"><span data-n="52">52</span><small>/52</small></div><p>controles de seguridad probados rompiéndolos a propósito</p>
+        <div class="viz" aria-hidden="true"><div class="cells"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i><i style="--i:36"></i><i style="--i:37"></i><i style="--i:38"></i><i style="--i:39"></i><i style="--i:40"></i><i style="--i:41"></i><i style="--i:42"></i><i style="--i:43"></i><i style="--i:44"></i><i style="--i:45"></i><i style="--i:46"></i><i style="--i:47"></i><i style="--i:48"></i><i style="--i:49"></i><i style="--i:50"></i><i style="--i:51"></i></div></div></div>
+      <div class="stat green"><div class="n"><span data-n="88.9" data-dec="1">88.9</span><small>%</small></div><p>de 849 requisitos de 34 estándares y leyes</p>
+        <div class="viz" aria-hidden="true"><div class="fill"><i></i></div></div></div>
+      <div class="stat"><div class="n">1</div><p>sola confirmación por pedido, aunque el aviso llegue dos veces</p>
+        <div class="viz" aria-hidden="true"><div class="merge"><span class="a">Aviso</span><span class="b">Aviso</span><span class="c">1 confirmación</span></div></div></div>
+    </div>
+  </div>
+
+  <!-- Problema -->
+  <section id="problema">
+    <div class="wrap">
+      <div class="head rise">
+        <p class="kicker">El problema</p>
+        <h2>Cobrar en línea en México<br>todavía se confirma a ojo.</h2>
+        <p class="sub">Las tiendas en línea cobran con tarjeta y pagan comisión, o piden una transferencia y revisan a mano si el dinero llegó. Ese hueco es el que aprovecha el fraude.</p>
+      </div>
+      <div class="problem">
+        <div class="big rise">
+          <div class="n">$20,018<br>millones</div>
+          <p>de pesos reclamados por fraudes cibernéticos en México.</p>
+          <p class="src">Fuente: CONDUSEF, fraudes cibernéticos al cierre de 2023. <a href="https://www.condusef.gob.mx/documentos/comercio/FraudesCiber-4toTrim2023.pdf" target="_blank" rel="noopener">Ver el informe</a></p>
+        </div>
+        <div class="side">
+          <div class="card rise"><div class="pct">29.3 %</div><p style="margin-top:10px">fue lo único que se bonificó de lo reclamado.</p></div>
+          <div class="card rise"><h3>PagaQR no toca el dinero</h3><p>El pago va de la app del banco del comprador a la cuenta que la tienda dio de alta en pey. PagaQR solo decide, con pruebas, cuándo un pedido está pagado.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video -->
+  <section id="video" class="alt">
+    <div class="wrap">
+      <div class="head center rise">
+        <p class="kicker">Demostración</p>
+        <h2>Un cobro real, de punta a punta.</h2>
+        <p class="sub">Del QR en la tienda a “Pagado”, con la cronología del pago, el instalador y la seguridad en acción.</p>
+      </div>
+      <div class="video rise">
+        <video controls preload="metadata" playsinline poster="portada-video.jpg">
+          <source src="pagaqr-video.mp4" type="video/mp4">
+          Tu navegador no puede reproducir el video. <a href="pagaqr-video.mp4">Descárgalo aquí</a>.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo funciona -->
+  <section id="como-funciona">
+    <div class="wrap">
+      <div class="head rise">
+        <p class="kicker">Cómo funciona</p>
+        <h2>“Pagado” solo cuando está comprobado.</h2>
+        <p class="sub">El pedido no cambia porque la página lo diga. El servidor de la tienda verifica cada paso antes de confirmar.</p>
+      </div>
+      <div class="flow rise">
+        <span class="trail" aria-hidden="true"></span>
+        <span class="pulse" aria-hidden="true"></span>
+        <div class="step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div><h3>Pedido</h3><p>La tienda calcula el total con sus precios</p></div>
+        <div class="step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4"/></svg></div><h3>Cobro CoDi</h3><p>QR en pantalla o solicitud al celular</p></div>
+        <div class="step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>App del banco</h3><p>El comprador revisa y autoriza una vez</p></div>
+        <div class="step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Aviso firmado</h3><p>Se comprueba que el aviso lo firmó pey</p></div>
+        <div class="step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/><path d="M20.5 18.5L22 20"/></svg></div><h3>Cotejo</h3><p>Se consulta en pey y el monto debe ser exacto</p></div>
+        <div class="step last"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>Pagado</h3><p>Una sola confirmación, con su cronología</p></div>
+      </div>
+      <div class="note rise">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <p><b>Si el aviso de pey no llega,</b> la tienda revisa cada minuto los movimientos de su cuenta y confirma el pago en cuanto lo encuentra. Así el pago se confirma aunque el aviso no llegue.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- API de pey -->
+  <section id="api" class="alt">
+    <div class="wrap">
+      <div class="head rise">
+        <p class="kicker">Cómo usa el API de pey</p>
+        <h2>Cinco llamadas, sacadas del código.</h2>
+        <p class="sub">Todo corre en el ambiente productivo de pey, con la cuenta de prueba que pey autorizó para la demo.</p>
+      </div>
+      <div class="api">
+        <article class="ep rise"><div class="line"><span class="m post">POST</span>/codi/qr</div><h3>Cobro por QR</h3><p>Crea el cobro y devuelve el QR que muestra el checkout.</p></article>
+        <article class="ep rise"><div class="line"><span class="m post">POST</span>/codi/pn</div><h3>Cobro al celular</h3><p>Envía la solicitud de pago CoDi al número del comprador.</p></article>
+        <article class="ep rise"><div class="line"><span class="m get">GET</span>/transaction/{id}</div><h3>Confirmación</h3><p>Tras verificar la firma del aviso, consulta el pago antes de marcar el pedido.</p></article>
+        <article class="ep rise"><div class="line"><span class="m get">GET</span>/transaction/bank-account/{id}</div><h3>Respaldo cada minuto</h3><p>Revisa los movimientos de la cuenta si el aviso no llega.</p></article>
+        <article class="ep rise"><div class="line"><span class="m get">GET</span>/bank-account/{id}</div><h3>Cuenta destino</h3><p>Comprueba que la cuenta que recibe los pagos tenga CoDi activo.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seguridad -->
+  <section id="seguridad">
+    <div class="wrap">
+      <div class="head rise">
+        <p class="kicker">Seguridad que se puede comprobar</p>
+        <h2>No pedimos confianza.<br>Publicamos la prueba.</h2>
+        <p class="sub">Cada control se rompe a propósito para demostrar que su prueba lo detecta. Y lo que falta también se publica.</p>
+      </div>
+      <div class="sec">
+        <div class="card rise">
+          <div class="n" style="color:var(--blue2)">52 / 52</div>
+          <h3>Controles probados rompiéndolos</h3>
+          <p><span class="mono">@pagaqr/check</span> mete un error a propósito en cada control, sobre una copia del código, y comprueba que su prueba lo detecte. Cada revisión automática guarda su reporte.</p>
+          <a class="more" href="https://github.com/pagaqr/pagaqr/actions/runs/47727570828" target="_blank" rel="noopener">Ver la revisión automática →</a>
+        </div>
+        <div class="card rise">
+          <div class="n" style="color:var(--green)">755 / 849</div>
+          <h3>Requisitos de 34 estándares y leyes</h3>
+          <div class="meter" style="--w:88.9%"><i></i></div>
+          <p>88.9 % cumplidos o habilitados para la tienda, cada uno con el archivo, la prueba o el comando que lo demuestra.</p>
+          <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/README.md" target="_blank" rel="noopener">Ver la matriz →</a>
+        </div>
+        <div class="card rise">
+          <h3>Paquetes con origen comprobable</h3>
+          <p>Desde la 0.7.0, cada versión publicada en npm lleva una constancia firmada de qué código y qué proceso automático la generaron, y cualquiera puede comprobarla.</p>
+          <a class="more" href="https://www.npmjs.com/package/pagaqr" target="_blank" rel="noopener">Ver en npm →</a>
+        </div>
+        <div class="card rise">
+          <h3>Límite de intentos en la demo</h3>
+          <p>La demo acepta hasta 20 pedidos o cobros cada 10 minutos por dirección IP, con un tope general de respaldo. Lo probamos: a partir del intento 21 los rechaza.</p>
+          <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/como-auditar.md" target="_blank" rel="noopener">Cómo auditar PagaQR →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pruébalo -->
+  <section id="pruebalo" class="alt">
+    <div class="wrap">
+      <div class="head center rise">
+        <p class="kicker">Pruébalo tú mismo</p>
+        <h2>Tres pasos para probarlo.</h2>
+        <p class="sub">El cobro en la demo toma unos cinco minutos y no pide cuenta ni inicio de sesión. Solo necesitas la app de tu banco con CoDi.</p>
+      </div>
+      <div class="try">
+        <div class="card rise">
+          <div class="num">1</div>
+          <h3>Paga un centavo real</h3>
+          <p>Agrega la “Prueba de cobro” de $0.01, crea el pedido y escanea el QR con tu banco. Mira cómo pasa a “Pagado” y abre su cronología.</p>
+          <a class="btn btn-primary btn-sm go" href="https://pagaqr-demo.vercel.app" target="_blank" rel="noopener">Abrir la demo</a>
+        </div>
+        <div class="card rise">
+          <div class="num">2</div>
+          <h3>Agrégalo a tu tienda</h3>
+          <p>El instalador pide tus llaves de pey con entrada oculta, prepara la base y publica en Vercel. Para Docker, Cloud Run, Netlify o Express hay <a href="https://github.com/pagaqr/pagaqr/blob/main/docs/inicio-rapido.md" target="_blank" rel="noopener">recetas paso a paso</a>.</p>
+          <code>npx -y -p @pagaqr/mcp pagaqr-setup</code>
+        </div>
+        <div class="card rise">
+          <div class="num">3</div>
+          <h3>Revisa el código</h3>
+          <p>Todo el SDK, las pruebas y la matriz de cumplimiento, con licencia Apache-2.0.</p>
+          <a class="btn btn-ghost btn-sm go" href="https://github.com/pagaqr/pagaqr" target="_blank" rel="noopener">Ir al repositorio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Para quién -->
+  <section id="para-quien">
+    <div class="wrap">
+      <div class="head rise">
+        <p class="kicker">Para quién</p>
+        <h2>PagaQR es para todos.</h2>
+        <p class="sub">Fácil y seguro: así CoDi llegará a más personas.</p>
+      </div>
+      <div class="who">
+        <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></div><h3>Tiendas en línea</h3><p>De cualquier tamaño. Cobran sin comisión agregada y saben al instante que el pago llegó, sin revisar estados de cuenta.</p></div>
+        <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Quien desarrolla para ellas</h3><p>Instala un SDK ya probado en lugar de integrar CoDi desde cero, con recetas para Vercel, Docker, Cloud Run, Netlify y Express.</p></div>
+        <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5l-1.5 1.5L9 13.5M15 10.5l1.5 1.5-1.5 1.5"/></svg></div><h3>Quien programa con IA</h3><p>Su asistente se conecta al servidor MCP de PagaQR para revisar la instalación y preparar la tienda. Las llaves de pey se escriben en la terminal, nunca en el chat.</p></div>
+        <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><h3>Quien compra</h3><p>Paga desde la app de su banco, sin registrarse ni capturar datos de tarjeta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Equipo y cierre -->
+  <section id="equipo" class="alt">
+    <div class="wrap">
+      <div class="head center rise">
+        <p class="kicker">Equipo</p>
+        <h2>Hecho en México, en código abierto.</h2>
+      </div>
+      <div class="team">
+        <div class="card member rise"><div class="avatar" aria-hidden="true">E</div><div><h3>Erasmo</h3><p class="h">@erasmorzgz</p></div></div>
+        <div class="card member rise"><div class="avatar" aria-hidden="true">J</div><div><h3>Jorge</h3><p class="h">@JorgeTato99</p></div></div>
+      </div>
+      <div class="final rise" style="margin-top:64px">
+        <h2>Cobra con CoDi. Confirma con pruebas.</h2>
+        <p class="sub" style="margin:0 auto">Prueba el cobro real, mira el video o revisa cada línea del código.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://pagaqr-demo.vercel.app" target="_blank" rel="noopener">Pagar $0.01 en la demo</a>
+          <a class="btn btn-ghost" href="https://github.com/pagaqr/pagaqr" target="_blank" rel="noopener">Ver el código</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>PagaQR · Licencia Apache-2.0 · Hackatón México 2026</span>
+    <span>Contacto: <a href="mailto:pagarqr@gmail.com">pagarqr@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+  // QR decorativo con los tres marcos de posición de un QR real.
+  (function () {
+    const n = 21, qr = document.getElementById('qr');
+    let seed = 20018;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    const finder = (r, c) => {
+      for (const [R, C] of [[0, 0], [0, 14], [14, 0]]) {
+        const y = r - R, x = c - C;
+        if (y >= 0 && y < 7 && x >= 0 && x < 7) {
+          const edge = y === 0 || y === 6 || x === 0 || x === 6;
+          const core = y >= 2 && y <= 4 && x >= 2 && x <= 4;
+          return edge || core ? 1 : 0;
+        }
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) return 0;
+      }
+      return -1;
+    };
+    const frag = document.createDocumentFragment();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const f = finder(r, c), s = document.createElement('span');
+      if (f === 0 || (f === -1 && rnd() < 0.52)) s.className = 'o';
+      frag.appendChild(s);
+    }
+    qr.appendChild(frag);
+  })();
+
+  // Cobro animado: emitido → llega un aviso falso y se rechaza → llega el pago real → Pagado.
+  (function () {
+    const dev = document.getElementById('device'), txt = document.getElementById('status-text');
+    const items = [...dev.querySelectorAll('.tl li')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { dev.classList.add('is-paid'); txt.textContent = 'Pagado'; items.forEach(i => i.classList.add('on')); return; }
+    const toast = document.getElementById('toast'), verdict = document.getElementById('toast-v');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // Llega un aviso y se comprueba con pey; el resultado lo decide la comprobación, no el aviso.
+    async function notice() {
+      toast.className = 'toast'; verdict.textContent = '¿Real?';
+      await wait(60); toast.classList.add('in'); txt.textContent = 'Llegó un aviso de pago';
+      await wait(1300); dev.classList.add('is-checking'); txt.textContent = 'Comprobando con pey';
+      await wait(1450); dev.classList.remove('is-checking');
+    }
+    (async function loop() {
+      await introDone;
+      for (;;) {
+        dev.classList.remove('is-paid', 'is-fake', 'is-checking'); toast.className = 'toast';
+        txt.textContent = 'Esperando tu pago'; items.forEach(i => i.classList.remove('on'));
+        await wait(700); items[0].classList.add('on');
+        await wait(1300); await notice();
+        toast.classList.add('no'); verdict.textContent = 'Falso';
+        dev.classList.add('is-fake'); items[1].classList.add('on'); txt.textContent = 'Aviso falso: rechazado';
+        await wait(2500); toast.classList.remove('in'); dev.classList.remove('is-fake'); txt.textContent = 'Esperando tu pago';
+        await wait(1100); await notice();
+        toast.classList.add('yes'); verdict.textContent = 'Real';
+        items[2].classList.add('on'); dev.classList.add('is-paid'); txt.textContent = 'Pagado';
+        await wait(2600); toast.classList.remove('in');
+        await wait(2400);
+      }
+    })();
+  })();
+
+  // Aparición al hacer scroll, barra de la matriz y conteo de cifras.
+  (function () {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const count = el => {
+      const end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), t0 = performance.now(), d = 1400;
+      const step = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = (end * e).toFixed(dec); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('on');
+      e.target.querySelectorAll('.meter').forEach(m => m.classList.add('on'));
+      if (!reduced) e.target.querySelectorAll('[data-count]').forEach(count);
+      io.unobserve(e.target);
+    }), { threshold: 0.15 });
+    introDone.then(() => document.querySelectorAll('.rise').forEach(el => io.observe(el)));
+  })();
+
+  // Cifras: cada tarjeta cuenta su historia al entrar en pantalla y otra vez al pasar el cursor.
+  (function () {
+    const box = document.querySelector('.stats'), cards = [...box.querySelectorAll('.stat')];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = new WeakMap();
+    function play(card) {
+      card.classList.remove('play'); void card.offsetWidth; card.classList.add('play');
+      const el = card.querySelector('[data-n]'); if (!el) return;
+      const end = +el.dataset.n, dec = +(el.dataset.dec || 0), t0 = performance.now(), d = dec ? 1800 : 2400, id = {};
+      run.set(el, id);
+      (function step(t) {
+        if (run.get(el) !== id) return;
+        const q = Math.min(1, Math.max(0, (t - t0) / d)), e = dec ? 1 - Math.pow(1 - q, 3) : q;
+        el.textContent = (end * e).toFixed(dec);
+        if (q < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    let timers = [];
+    const seen = new IntersectionObserver(([e]) => {
+      timers.forEach(clearTimeout); timers = [];
+      if (e.isIntersecting) timers = cards.map((c, i) => setTimeout(() => play(c), 150 + i * 260));
+      else cards.forEach(c => c.classList.remove('play'));
+    }, { threshold: 0.2 });
+    introDone.then(() => seen.observe(box));
+    cards.forEach(c => c.addEventListener('mouseenter', () => play(c)));
+  })();
+
+  // Copiar el comando.
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copiado'; }
+    catch { b.textContent = 'Selecciónalo'; }
+    setTimeout(() => (b.textContent = 'Copiar'), 1800);
+  }));
+</script>
+<script>
+  // Flujo: la bolita recorre los pasos, cada uno se enciende al pasar y la línea queda brillando detrás.
+  (function () {
+    const flow = document.querySelector('.flow');
+    if (!flow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pulse = flow.querySelector('.pulse'), trail = flow.querySelector('.trail');
+    const steps = [...flow.querySelectorAll('.step')], ics = steps.map(s => s.querySelector('.ic'));
+    const MOVE = 620, STOP = 220, HOLD = 1500, FADE = 700, GAP = 500;
+    const at = i => i * (MOVE + STOP), END = at(steps.length - 1), CYCLE = END + HOLD + FADE + GAP;
+    const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    let cx = [], visible = false, t0 = 0, raf = 0;
+    const measure = () => {
+      const f = flow.getBoundingClientRect();
+      cx = ics.map(ic => { const r = ic.getBoundingClientRect(); return r.left + r.width / 2 - f.left; });
+    };
+    function frame(now) {
+      if (!visible) { raf = 0; return; }
+      const t = (now - t0) % CYCLE, fading = t >= END + HOLD;
+      let x = cx[cx.length - 1];
+      if (t < END) {
+        const i = Math.floor(t / (MOVE + STOP)), u = t - at(i);
+        x = u < STOP ? cx[i] : cx[i] + (cx[i + 1] - cx[i]) * ease((u - STOP) / MOVE);
+      }
+      pulse.style.transform = `translateX(${x - 6}px)`;
+      pulse.style.opacity = t < END + 250 ? 1 : 0;
+      trail.style.left = cx[0] + 'px';
+      trail.style.width = Math.max(0, x - cx[0]) + 'px';
+      trail.style.opacity = fading ? 0 : 1;
+      steps.forEach((s, k) => s.classList.toggle('hit', !fading && t >= at(k)));
+      raf = requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { measure(); t0 = performance.now(); raf = requestAnimationFrame(frame); }
+    }, { threshold: 0.3 }).observe(flow);
+    addEventListener('resize', measure);
+  })();
+</script>
+</body>
+</html>
