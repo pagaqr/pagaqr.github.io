@@ -251,7 +251,9 @@
   section { padding: 96px 0; scroll-margin-top: 64px; }
   main { scroll-margin-top: 120px; }
   .alt { background: linear-gradient(180deg, transparent, rgba(255,255,255,.025) 12%, rgba(255,255,255,.025) 88%, transparent); }
-  .kicker { font: 600 13px/1 var(--mono); color: var(--blue2); letter-spacing: .08em; text-transform: uppercase; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font: 600 13px/1 var(--mono); color: var(--blue2); letter-spacing: .08em; text-transform: uppercase; }
+  /* El marco de posición de un QR es el símbolo de la página. */
+  .kicker::before { content: ""; flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 3px; background: radial-gradient(currentColor 0 0) center / 4px 4px no-repeat; }
   h2 { margin: 14px 0 16px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -.035em; font-weight: 800; }
   .sub { font-size: 18px; color: var(--ink2); max-width: 680px; }
   .head { margin-bottom: 48px; }
@@ -319,6 +321,25 @@
   .sec .card .n { font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-bottom: 14px; }
   .sec .card a.more { display: inline-flex; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--blue2); }
   .sec .card a.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* Tarjetas con ícono que se encienden al pasar el puntero. */
+  .sec .card, .learn .card { transition: opacity .8s ease, transform .3s ease, border-color .3s ease, background .3s ease, box-shadow .3s ease; }
+  .sec .card:hover, .learn .card:hover { transform: translateY(-4px); border-color: rgba(90,200,250,.45); background: var(--card-hi); box-shadow: 0 0 40px rgba(10,132,255,.14); }
+  .tag { width: 44px; margin-bottom: 18px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(10,132,255,.12); border: 1px solid rgba(90,200,250,.2); transition: background .3s, border-color .3s, box-shadow .3s; }
+  .tag svg { width: 22px; height: 22px; }
+  .card:hover .tag { background: rgba(10,132,255,.22); border-color: rgba(90,200,250,.6); box-shadow: 0 0 20px rgba(10,132,255,.4); }
+
+  /* Lo aprendido del API */
+  .learn-head { margin: 88px 0 32px; }
+  .learn-head h3 { margin: 14px 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.12; letter-spacing: -.03em; font-weight: 800; }
+  .learn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .learn > * { min-width: 0; }
+  .learn .card { position: relative; display: flex; flex-direction: column; }
+  .learn .card h3 { font-size: 17px; }
+  .learn .card p { font-size: 14px; }
+  .learn .fix { margin-top: auto; padding-top: 16px; display: flex; gap: 10px; color: var(--ink); }
+  .learn .fix::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; background: rgba(52,199,89,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334c759' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; }
+  .learn .fix b { color: #8ff0a8; font-weight: 600; }
+
   .try p a { color: var(--blue2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .meter { margin: 6px 0 4px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
   .meter i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
@@ -356,7 +377,8 @@
   .intro p { text-wrap: balance; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
   .intro p + p { margin-top: .35em; }
   .intro span { display: inline-block; animation: word .6s calc(var(--i) * 110ms + .2s) cubic-bezier(.2,.8,.2,1) both; }
-  .intro .two span { animation-delay: calc(var(--i) * 110ms + 1.35s); color: var(--blue2); }
+  .intro .two { max-width: 15em; margin-inline: auto; }
+  .intro .two span { animation-delay: calc(var(--i) * 110ms + .2s); color: var(--ink); }
   .intro .two span.hit { color: var(--green); }
   @keyframes word { from { opacity: 0; transform: translateY(.5em); filter: blur(8px); } }
   @keyframes intro-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; transform: scale(1.06); } }
@@ -378,6 +400,7 @@
     .flow { grid-template-columns: repeat(3, 1fr); row-gap: 32px; }
     .flow::before, .flow .pulse, .flow .trail { display: none; }
     .try { grid-template-columns: 1fr; }
+    .learn { grid-template-columns: repeat(2, 1fr); }
     .who { grid-template-columns: repeat(2, 1fr); }
     nav ul { display: none; }
   }
@@ -385,7 +408,8 @@
     .wrap { width: calc(100% - 32px); }
     .hero { padding: 48px 0 40px; }
     section { padding: 64px 0; }
-    .sec, .team, .who { grid-template-columns: 1fr; }
+    .sec, .team, .who, .learn { grid-template-columns: 1fr; }
+    .learn-head { margin-top: 64px; }
     .stat { padding: 18px; }
     .stats { gap: 12px; }
     .device { margin-top: 24px; }
@@ -419,8 +443,7 @@
   });
 </script>
 <div class="intro" aria-hidden="true">
-  <p><span style="--i:0">Un</span> <span style="--i:1">problema</span> <span style="--i:2">de</span> <span style="--i:3">todos</span> <span style="--i:4">los</span> <span style="--i:5">días.</span></p>
-  <p class="two"><span style="--i:0">Una</span> <span style="--i:1">solución</span> <span style="--i:2">que</span> <span class="hit" style="--i:3">ya</span> <span class="hit" style="--i:4">cobra.</span></p>
+  <p class="two"><span style="--i:0">Seguridad</span> <span style="--i:1">para</span> <span class="hit" style="--i:2">quien</span> <span class="hit" style="--i:3">cobra</span> <span style="--i:4">y</span> <span style="--i:5">para</span> <span class="hit" style="--i:6">quien</span> <span class="hit" style="--i:7">paga</span> <span style="--i:8">con</span> <span style="--i:9">CoDi.</span></p>
 </div>
 <div class="sky" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div></div>
 
@@ -576,6 +599,50 @@
         <article class="ep rise"><div class="line"><span class="m get">GET</span>/transaction/bank-account/{id}</div><h3>Respaldo cada minuto</h3><p>Revisa los movimientos de la cuenta si el aviso no llega.</p></article>
         <article class="ep rise"><div class="line"><span class="m get">GET</span>/bank-account/{id}</div><h3>Cuenta destino</h3><p>Comprueba que la cuenta que recibe los pagos tenga CoDi activo.</p></article>
       </div>
+
+      <div class="learn-head rise">
+        <p class="kicker">Lo que aprendimos del API</p>
+        <h3>Seis detalles que pueden costarle dinero a una tienda.</h3>
+        <p class="sub">Salen de la documentación de pey y de cobrar con dinero real. PagaQR ya los resuelve, y cada uno se puede revisar en el código.</p>
+      </div>
+      <div class="learn">
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg></span>
+          <h3>Un QR de $0 lo llena el comprador</h3>
+          <p>Con monto 0, pey crea un QR en el que quien paga escribe cuánto paga.</p>
+          <p class="fix"><span><b>PagaQR</b> rechaza cualquier monto menor a un centavo antes de llamar a pey.</span></p>
+        </article>
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span>
+          <h3>Un QR sin vigencia no vence</h3>
+          <p>Si no se le pone vigencia, el QR sigue activo y se puede pagar más de una vez.</p>
+          <p class="fix"><span><b>PagaQR</b> siempre pone una vigencia de al menos 6 minutos, al QR y al cobro al celular.</span></p>
+        </article>
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a7 7 0 0 1 11.5-5.4M19 11.5a7 7 0 0 1-11.5 5.4"/><path d="M16.5 3v4.1h-4.1M7.5 21v-4.1h4.1"/></svg></span>
+          <h3>Si la respuesta se pierde, no sabes si hubo cobro</h3>
+          <p>El API no tiene llave de idempotencia. Si se corta la conexión, el cobro pudo crearse o no.</p>
+          <p class="fix"><span><b>PagaQR</b> lo marca como incierto y no emite otro cobro hasta que el primero vence.</span></p>
+        </article>
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M16.5 7.5c-.6-1.4-2.3-2.3-4.5-2.3-2.6 0-4.4 1.3-4.4 3.2 0 4.4 9 2.4 9 6.9 0 1.9-1.9 3.3-4.6 3.3-2.3 0-4.1-1-4.7-2.5"/></svg></span>
+          <h3>Los montos viajan en pesos con decimales</h3>
+          <p>Un monto como 150.10, leído como número decimal, puede no quedar exacto.</p>
+          <p class="fix"><span><b>PagaQR</b> lo escribe y lo lee tal cual, en centavos enteros, para que el cotejo sea exacto.</span></p>
+        </article>
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span>
+          <h3>La cuenta del Portal no se lee por API</h3>
+          <p>Una llave solo puede consultar las cuentas que registró ella misma. Una cuenta dada de alta en el Portal responde 404.</p>
+          <p class="fix"><span><b>PagaQR</b> registra la cuenta por API al instalar y comprueba que tenga CoDi activo antes de cobrar.</span></p>
+        </article>
+        <article class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span>
+          <h3>El secreto del aviso cambia al instante</h3>
+          <p>pey nos confirmó que, al rotar el secreto del webhook, no hay un periodo en que valgan los dos.</p>
+          <p class="fix"><span><b>PagaQR</b> acepta varios secretos a la vez, para cambiarlo sin perder avisos.</span></p>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -589,12 +656,14 @@
       </div>
       <div class="sec">
         <div class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
           <div class="n" style="color:var(--blue2)">52 / 52</div>
           <h3>Controles probados rompiéndolos</h3>
           <p><span class="mono">@pagaqr/check</span> mete un error a propósito en cada control, sobre una copia del código, y comprueba que su prueba lo detecte. Cada revisión automática guarda su reporte.</p>
           <a class="more" href="https://github.com/pagaqr/pagaqr/actions/runs/47727570828" target="_blank" rel="noopener">Ver la revisión automática →</a>
         </div>
         <div class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.5 1.5L7 4M3.5 12l1.5 1.5L7 11M3.5 19l1.5 1.5L7 18"/></svg></span>
           <div class="n" style="color:var(--green)">755 / 849</div>
           <h3>Requisitos de 34 estándares y leyes</h3>
           <div class="meter" style="--w:88.9%"><i></i></div>
@@ -602,11 +671,13 @@
           <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/README.md" target="_blank" rel="noopener">Ver la matriz →</a>
         </div>
         <div class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
           <h3>Paquetes con origen comprobable</h3>
           <p>Desde la 0.7.0, cada versión publicada en npm lleva una constancia firmada de qué código y qué proceso automático la generaron, y cualquiera puede comprobarla.</p>
           <a class="more" href="https://www.npmjs.com/package/pagaqr" target="_blank" rel="noopener">Ver en npm →</a>
         </div>
         <div class="card rise">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4M4 18h16"/></svg></span>
           <h3>Límite de intentos en la demo</h3>
           <p>La demo acepta hasta 20 pedidos o cobros cada 10 minutos por dirección IP, con un tope general de respaldo. Lo probamos: a partir del intento 21 los rechaza.</p>
           <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/como-auditar.md" target="_blank" rel="noopener">Cómo auditar PagaQR →</a>
@@ -627,7 +698,7 @@
         <div class="card rise">
           <div class="num">1</div>
           <h3>Paga un centavo real</h3>
-          <p>Agrega la “Prueba de cobro” de $0.01, crea el pedido y escanea el QR con tu banco. Mira cómo pasa a “Pagado” y abre su cronología.</p>
+          <p>Agrega la “Prueba de cobro” de $0.01, crea el pedido y escanea el QR con tu banco, o toca “Recibir el cobro en mi celular”. Mira cómo pasa a “Pagado” y abre su cronología.</p>
           <a class="btn btn-primary btn-sm go" href="https://pagaqr-demo.vercel.app" target="_blank" rel="noopener">Abrir la demo</a>
         </div>
         <div class="card rise">
