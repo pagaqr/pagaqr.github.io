@@ -333,6 +333,7 @@
   .learn-head h3 { margin: 14px 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.12; letter-spacing: -.03em; font-weight: 800; }
   .learn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .learn > * { min-width: 0; }
+  .learn .wide { grid-column: 1 / -1; }
   .learn .card { position: relative; display: flex; flex-direction: column; }
   .learn .card h3 { font-size: 17px; }
   .learn .card p { font-size: 14px; }
@@ -602,7 +603,7 @@
 
       <div class="learn-head rise">
         <p class="kicker">Lo que aprendimos del API</p>
-        <h3>Seis detalles que pueden costarle dinero a una tienda.</h3>
+        <h3>Siete detalles que pueden costarle dinero a una tienda.</h3>
         <p class="sub">Salen de la documentación de pey y de cobrar con dinero real. PagaQR ya los resuelve, y cada uno se puede revisar en el código.</p>
       </div>
       <div class="learn">
@@ -641,6 +642,12 @@
           <h3>El secreto del aviso cambia al instante</h3>
           <p>pey nos confirmó que, al rotar el secreto del webhook, no hay un periodo en que valgan los dos.</p>
           <p class="fix"><span><b>PagaQR</b> acepta varios secretos a la vez, para cambiarlo sin perder avisos.</span></p>
+        </article>
+        <article class="card rise wide">
+          <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/></svg></span>
+          <h3>Sin referencia numérica, todos los cobros salen con 0</h3>
+          <p>Si el cobro no trae numRef, pey le pone 0. Con ese 0, la app de BBVA mostró el cobro al celular como no disponible.</p>
+          <p class="fix"><span><b>PagaQR</b> manda un número propio de siete dígitos en cada cobro. Con él, el cobro al celular se pagó desde BBVA.</span></p>
         </article>
       </div>
     </div>
