@@ -393,6 +393,14 @@
   .intro-skip .intro { animation: intro-out .3s both; }
   .intro-skip header, .intro-skip .hero h1, .intro-skip .hero .lead, .intro-skip .hero .cta, .intro-skip .hero .term, .intro-skip .hero .hint, .intro-skip .device { animation-delay: var(--o, 0s); }
 
+  /* Fondo WebGL (fondo.js). Si no hay WebGL se queda el fondo de CSS. */
+  #fondo { position: fixed; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+  .webgl #fondo { opacity: 1; }
+  .webgl .sky { display: none; }
+
+  /* Con GSAP, ScrollTrigger mueve los bloques y la transición de CSS se apaga. */
+  .gsap .rise { transition: none; }
+
   /* Aparición al hacer scroll */
   .rise { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
   .rise.on { opacity: 1; transform: none; }
@@ -449,6 +457,7 @@
   <p class="two"><span style="--i:0">Seguridad</span> <span style="--i:1">para</span> <span class="hit" style="--i:2">quien</span> <span class="hit" style="--i:3">cobra</span> <span style="--i:4">y</span> <span style="--i:5">para</span> <span class="hit" style="--i:6">quien</span> <span class="hit" style="--i:7">paga</span> <span style="--i:8">con</span> <span style="--i:9">CoDi.</span></p>
 </div>
 <div class="sky" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div></div>
+<canvas id="fondo" aria-hidden="true"></canvas>
 
 <header>
   <div class="wrap bar">
@@ -773,6 +782,8 @@
   </div>
 </footer>
 
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
 <script>
   // QR decorativo con los tres marcos de posición de un QR real.
   (function () {
@@ -843,14 +854,67 @@
         el.textContent = (end * e).toFixed(dec); if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('on');
-      e.target.querySelectorAll('.meter').forEach(m => m.classList.add('on'));
-      if (!reduced) e.target.querySelectorAll('[data-count]').forEach(count);
-      io.unobserve(e.target);
-    }), { threshold: 0.15 });
-    introDone.then(() => document.querySelectorAll('.rise').forEach(el => io.observe(el)));
+    const show = el => {
+      el.classList.add('on');
+      el.querySelectorAll('.meter').forEach(m => m.classList.add('on'));
+      if (!reduced) el.querySelectorAll('[data-count]').forEach(count);
+    };
+    const gsap = window.gsap, ST = window.ScrollTrigger;
+
+    // Sin GSAP o con movimiento reducido, la aparición sencilla de siempre.
+    if (!gsap || !ST || reduced) {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        show(e.target);
+        io.unobserve(e.target);
+      }), { threshold: 0.15 });
+      introDone.then(() => document.querySelectorAll('.rise').forEach(el => io.observe(el)));
+      return;
+    }
+
+    gsap.registerPlugin(ST);
+    document.documentElement.classList.add('gsap');
+
+    // El fondo WebGL lee el avance del scroll: de azul (cobro esperando) a verde (pago comprobado).
+    const fondo = { p: 0 };
+    window.fondoScroll = 0;
+    ST.create({
+      start: 0, end: 'max',
+      onUpdate: self => gsap.to(fondo, {
+        p: self.progress, duration: 0.8, ease: 'power2.out', overwrite: true,
+        onUpdate: () => { window.fondoScroll = fondo.p; },
+      }),
+    });
+
+    introDone.then(() => {
+      // Cada bloque sube al entrar en pantalla; los que entran juntos llegan escalonados.
+      ST.batch('.rise', {
+        start: 'top 88%', once: true,
+        onEnter: batch => {
+          batch.forEach(show);
+          gsap.fromTo(batch, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.09 });
+        },
+      });
+
+      // Héroe: el texto se va hacia arriba y se apaga; el teléfono se inclina hacia atrás.
+      const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 };
+      gsap.to('.hero-grid > div:first-child', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: hero });
+      gsap.to('#device', { y: -60, rotateX: 14, scale: 0.94, transformPerspective: 900, ease: 'none', scrollTrigger: hero });
+
+      // El video crece hasta su tamaño mientras llega al centro.
+      gsap.fromTo('.video', { scale: 0.88 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: '#video', start: 'top bottom', end: 'center center', scrub: 0.6 },
+      });
+
+      // La cifra del fraude va un poco más lenta que la página.
+      gsap.fromTo('.big .n', { yPercent: 18 }, {
+        yPercent: -18, ease: 'none',
+        scrollTrigger: { trigger: '.problem', start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+
+      ST.refresh();
+    });
   })();
 
   // Cifras: cada tarjeta cuenta su historia al entrar en pantalla y otra vez al pasar el cursor.
@@ -925,5 +989,6 @@
     addEventListener('resize', measure);
   })();
 </script>
+<script type="module" src="fondo.js"></script>
 </body>
 </html>
