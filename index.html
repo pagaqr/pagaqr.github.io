@@ -423,6 +423,40 @@
   .intro-skip .intro { animation: intro-out .3s both; }
   .intro-skip header, .intro-skip .hero h1, .intro-skip .hero .lead, .intro-skip .hero .cta, .intro-skip .hero .term, .intro-skip .hero .hint, .intro-skip .device { animation-delay: var(--o, 0s); }
 
+  /* Panel de los 34: entra con su propia animación debajo de las cifras. */
+  .norms { position: relative; isolation: isolate; margin-top: 16px; }
+  .norms-top h3 { font-size: 22px; }
+  .norms-total, .norms-count b { font-variant-numeric: tabular-nums; }
+  .norms-count button { display: grid; gap: 2px; padding: 10px 14px; margin: -10px -14px; border: 1px solid transparent; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s ease, border-color .2s ease, opacity .3s ease; }
+  .norms-count button:hover { background: rgba(255,255,255,.05); border-color: var(--line); }
+  .norms-count button[aria-pressed="true"] { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.24); }
+  .norms[data-focus] .norms-count button[aria-pressed="false"] { opacity: .45; }
+  .marquee { transition: opacity .4s ease, filter .4s ease; }
+  .norms[data-focus="soft"] .marquee.mx, .norms[data-focus="mx"] .marquee.soft { opacity: .18; filter: grayscale(1); }
+  /* Entrada: un barrido revisa el panel y cada estándar se enciende en orden. */
+  .norms-anim .norms .marquee li { opacity: 0; transform: translateY(16px) scale(.92); }
+  .norms-anim .norms:not(.go) .marquee ul { animation-play-state: paused; }
+  .norms.play .marquee li { animation: chip .6s calc(var(--i, 0) * 45ms) cubic-bezier(.2,.9,.3,1.25) forwards; }
+  .norms.play .marquee a::before { animation: tick .7s calc(var(--i, 0) * 45ms + .25s) ease both; }
+  @keyframes chip { to { opacity: 1; transform: none; } }
+  @keyframes tick { 0% { background: rgba(255,255,255,.25); transform: scale(.5); } 55% { transform: scale(2); box-shadow: 0 0 10px rgba(90,200,250,.8); } }
+  .norms .sweep { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(100deg, transparent 35%, rgba(90,200,250,.12) 48%, rgba(52,199,89,.12) 52%, transparent 65%); transform: translateX(-100%); }
+  .norms.play .sweep { animation: sweep 1.8s .1s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes sweep { to { transform: translateX(100%); } }
+
+  /* Luz que sigue al cursor en las tarjetas, por debajo del texto. */
+  .lit { position: relative; isolation: isolate; }
+  .lit::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(90,200,250,.12), transparent 60%); opacity: 0; transition: opacity .3s ease; }
+  .lit:hover::after { opacity: 1; }
+
+  /* Barra de avance de la página bajo el encabezado. */
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--blue), var(--green)); transform: scaleX(var(--p, 0)); transform-origin: left; }
+
+  /* Brillo que cruza el botón principal. */
+  .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.4) 50%, transparent 65%); transform: translateX(-130%); }
+  .btn-primary:hover::after, .btn-primary.shine::after { transition: transform .8s ease; transform: translateX(130%); }
+
   /* Fondo WebGL (fondo.js). Si no hay WebGL se queda el fondo de CSS. */
   #fondo { position: fixed; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
   .webgl #fondo { opacity: 1; }
@@ -563,6 +597,101 @@
         <div class="viz" aria-hidden="true"><div class="fill"><i></i></div></div></div>
       <div class="stat"><div class="n">1</div><p>sola confirmación por pedido, aunque el aviso llegue dos veces</p>
         <div class="viz" aria-hidden="true"><div class="merge"><span class="a">Aviso</span><span class="b">Aviso</span><span class="c">1 confirmación</span></div></div></div>
+    </div>
+    <div class="norms card rise" id="normas">
+      <span class="sweep" aria-hidden="true"></span>
+      <div class="norms-top">
+        <div>
+          <h3><span class="norms-total">34</span> estándares y leyes revisados</h3>
+          <p>Toca una cifra para ver solo ese grupo, o un nombre para ver su resultado en la matriz.</p>
+        </div>
+        <div class="norms-count" role="group" aria-label="Filtrar por grupo">
+          <button type="button" data-row="soft" aria-pressed="false"><b style="color:var(--blue2)" data-to="20">20</b><span>Seguridad del software</span></button>
+          <button type="button" data-row="mx" aria-pressed="false"><b style="color:var(--green)" data-to="14">14</b><span>Leyes y normas de México</span></button>
+        </div>
+      </div>
+      <div class="norms-rows">
+        <div class="marquee soft">
+          <ul>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cwe-top25-2025.md" target="_blank" rel="noopener">CWE Top 25 2025</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-top10-2025.md" target="_blank" rel="noopener">OWASP Top 10 2025</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-api-top10-2023.md" target="_blank" rel="noopener">OWASP API Security Top 10 2023</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/asvs-5.0.0.md" target="_blank" rel="noopener">OWASP ASVS 5.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-cheat-sheets.md" target="_blank" rel="noopener">OWASP Cheat Sheets de pagos y webhooks</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/wstg-busl.md" target="_blank" rel="noopener">OWASP WSTG, lógica de negocio</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-mcp-top10.md" target="_blank" rel="noopener">OWASP MCP Top 10</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-agentic-2026.md" target="_blank" rel="noopener">OWASP Top 10 Agentic 2026</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-llm-2026.md" target="_blank" rel="noopener">OWASP Top 10 LLM 2026</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/standard-webhooks-1.0.0.md" target="_blank" rel="noopener">Standard Webhooks 1.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/pci-dss.md" target="_blank" rel="noopener">PCI DSS 4.0.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/iso-iec-27002.md" target="_blank" rel="noopener">ISO/IEC 27002:2022</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-csf.md" target="_blank" rel="noopener">NIST CSF 2.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-ssdf-1.1.md" target="_blank" rel="noopener">NIST SSDF 1.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cis-controls-8.1.2.md" target="_blank" rel="noopener">CIS Controls 8.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cisa-secure-by-design.md" target="_blank" rel="noopener">CISA Secure by Design</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/slsa-1.2.md" target="_blank" rel="noopener">SLSA 1.2</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-scorecard-v5.md" target="_blank" rel="noopener">OpenSSF Scorecard v5</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-best-practices.md" target="_blank" rel="noopener">OpenSSF Best Practices</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-osps-baseline.md" target="_blank" rel="noopener">OpenSSF OSPS Baseline</a></li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cwe-top25-2025.md" target="_blank" rel="noopener" tabindex="-1">CWE Top 25 2025</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-top10-2025.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 2025</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-api-top10-2023.md" target="_blank" rel="noopener" tabindex="-1">OWASP API Security Top 10 2023</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/asvs-5.0.0.md" target="_blank" rel="noopener" tabindex="-1">OWASP ASVS 5.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-cheat-sheets.md" target="_blank" rel="noopener" tabindex="-1">OWASP Cheat Sheets de pagos y webhooks</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/wstg-busl.md" target="_blank" rel="noopener" tabindex="-1">OWASP WSTG, lógica de negocio</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-mcp-top10.md" target="_blank" rel="noopener" tabindex="-1">OWASP MCP Top 10</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-agentic-2026.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 Agentic 2026</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-llm-2026.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 LLM 2026</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/standard-webhooks-1.0.0.md" target="_blank" rel="noopener" tabindex="-1">Standard Webhooks 1.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/pci-dss.md" target="_blank" rel="noopener" tabindex="-1">PCI DSS 4.0.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/iso-iec-27002.md" target="_blank" rel="noopener" tabindex="-1">ISO/IEC 27002:2022</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-csf.md" target="_blank" rel="noopener" tabindex="-1">NIST CSF 2.0</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-ssdf-1.1.md" target="_blank" rel="noopener" tabindex="-1">NIST SSDF 1.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cis-controls-8.1.2.md" target="_blank" rel="noopener" tabindex="-1">CIS Controls 8.1</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cisa-secure-by-design.md" target="_blank" rel="noopener" tabindex="-1">CISA Secure by Design</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/slsa-1.2.md" target="_blank" rel="noopener" tabindex="-1">SLSA 1.2</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-scorecard-v5.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF Scorecard v5</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-best-practices.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF Best Practices</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-osps-baseline.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF OSPS Baseline</a></li>
+          </ul>
+        </div>
+        <div class="marquee mx">
+          <ul>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpdppp.md" target="_blank" rel="noopener">Ley Federal de Protección de Datos Personales</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/reglamento-lfpdppp.md" target="_blank" rel="noopener">Reglamento de la Ley de Datos Personales</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpc.md" target="_blank" rel="noopener">Ley Federal de Protección al Consumidor</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-fintech.md" target="_blank" rel="noopener">Ley Fintech</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-sistemas-pagos.md" target="_blank" rel="noopener">Ley de Sistemas de Pagos</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-instituciones-credito.md" target="_blank" rel="noopener">Ley de Instituciones de Crédito</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpiorpi.md" target="_blank" rel="noopener">Ley contra el lavado de dinero (LFPIORPI)</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-comercio.md" target="_blank" rel="noopener">Código de Comercio</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cff.md" target="_blank" rel="noopener">Código Fiscal de la Federación</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-penal-federal.md" target="_blank" rel="noopener">Código Penal Federal</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-13-2017.md" target="_blank" rel="noopener">Circular 13/2017 de Banxico</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-14-2017.md" target="_blank" rel="noopener">Circular 14/2017 de Banxico, reglas del SPEI</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/disposiciones-ifpe.md" target="_blank" rel="noopener">Disposiciones Banxico y CNBV para fondos de pago electrónico</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nom-151.md" target="_blank" rel="noopener">NOM-151-SCFI-2016</a></li>
+          </ul>
+          <ul aria-hidden="true">
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpdppp.md" target="_blank" rel="noopener" tabindex="-1">Ley Federal de Protección de Datos Personales</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/reglamento-lfpdppp.md" target="_blank" rel="noopener" tabindex="-1">Reglamento de la Ley de Datos Personales</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpc.md" target="_blank" rel="noopener" tabindex="-1">Ley Federal de Protección al Consumidor</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-fintech.md" target="_blank" rel="noopener" tabindex="-1">Ley Fintech</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-sistemas-pagos.md" target="_blank" rel="noopener" tabindex="-1">Ley de Sistemas de Pagos</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-instituciones-credito.md" target="_blank" rel="noopener" tabindex="-1">Ley de Instituciones de Crédito</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpiorpi.md" target="_blank" rel="noopener" tabindex="-1">Ley contra el lavado de dinero (LFPIORPI)</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-comercio.md" target="_blank" rel="noopener" tabindex="-1">Código de Comercio</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cff.md" target="_blank" rel="noopener" tabindex="-1">Código Fiscal de la Federación</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-penal-federal.md" target="_blank" rel="noopener" tabindex="-1">Código Penal Federal</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-13-2017.md" target="_blank" rel="noopener" tabindex="-1">Circular 13/2017 de Banxico</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-14-2017.md" target="_blank" rel="noopener" tabindex="-1">Circular 14/2017 de Banxico, reglas del SPEI</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/disposiciones-ifpe.md" target="_blank" rel="noopener" tabindex="-1">Disposiciones Banxico y CNBV para fondos de pago electrónico</a></li>
+            <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nom-151.md" target="_blank" rel="noopener" tabindex="-1">NOM-151-SCFI-2016</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -721,7 +850,7 @@
           <div class="meter" style="--w:88.9%"><i></i></div>
           <p>88.9 % cumplidos o habilitados para la tienda, cada uno con el archivo, la prueba o el comando que lo demuestra.</p>
           <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/README.md" target="_blank" rel="noopener">Ver la matriz →</a>
-          <a class="more" href="#normas">Ver los 34 ↓</a>
+          <a class="more" href="#normas">Ver los 34 ↑</a>
         </div>
         <div class="card rise">
           <span class="tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5ac8fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
@@ -734,100 +863,6 @@
           <h3>Límite de intentos en la demo</h3>
           <p>La demo acepta hasta 20 pedidos o cobros cada 10 minutos por dirección IP, con un tope general de respaldo. Lo probamos: a partir del intento 21 los rechaza.</p>
           <a class="more" href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/como-auditar.md" target="_blank" rel="noopener">Cómo auditar PagaQR →</a>
-        </div>
-      </div>
-      <div class="norms card rise" id="normas">
-        <div class="norms-top">
-          <div>
-            <h3>34 estándares y leyes</h3>
-            <p>Toca uno para ver su resultado en la matriz.</p>
-          </div>
-          <div class="norms-count">
-            <div><b style="color:var(--blue2)">20</b><span>Seguridad del software</span></div>
-            <div><b style="color:var(--green)">14</b><span>Leyes y normas de México</span></div>
-          </div>
-        </div>
-        <div class="norms-rows">
-          <div class="marquee soft">
-            <ul>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cwe-top25-2025.md" target="_blank" rel="noopener">CWE Top 25 2025</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-top10-2025.md" target="_blank" rel="noopener">OWASP Top 10 2025</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-api-top10-2023.md" target="_blank" rel="noopener">OWASP API Security Top 10 2023</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/asvs-5.0.0.md" target="_blank" rel="noopener">OWASP ASVS 5.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-cheat-sheets.md" target="_blank" rel="noopener">OWASP Cheat Sheets de pagos y webhooks</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/wstg-busl.md" target="_blank" rel="noopener">OWASP WSTG, lógica de negocio</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-mcp-top10.md" target="_blank" rel="noopener">OWASP MCP Top 10</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-agentic-2026.md" target="_blank" rel="noopener">OWASP Top 10 Agentic 2026</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-llm-2026.md" target="_blank" rel="noopener">OWASP Top 10 LLM 2026</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/standard-webhooks-1.0.0.md" target="_blank" rel="noopener">Standard Webhooks 1.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/pci-dss.md" target="_blank" rel="noopener">PCI DSS 4.0.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/iso-iec-27002.md" target="_blank" rel="noopener">ISO/IEC 27002:2022</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-csf.md" target="_blank" rel="noopener">NIST CSF 2.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-ssdf-1.1.md" target="_blank" rel="noopener">NIST SSDF 1.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cis-controls-8.1.2.md" target="_blank" rel="noopener">CIS Controls 8.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cisa-secure-by-design.md" target="_blank" rel="noopener">CISA Secure by Design</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/slsa-1.2.md" target="_blank" rel="noopener">SLSA 1.2</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-scorecard-v5.md" target="_blank" rel="noopener">OpenSSF Scorecard v5</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-best-practices.md" target="_blank" rel="noopener">OpenSSF Best Practices</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-osps-baseline.md" target="_blank" rel="noopener">OpenSSF OSPS Baseline</a></li>
-            </ul>
-            <ul aria-hidden="true">
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cwe-top25-2025.md" target="_blank" rel="noopener" tabindex="-1">CWE Top 25 2025</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-top10-2025.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 2025</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-api-top10-2023.md" target="_blank" rel="noopener" tabindex="-1">OWASP API Security Top 10 2023</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/asvs-5.0.0.md" target="_blank" rel="noopener" tabindex="-1">OWASP ASVS 5.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-cheat-sheets.md" target="_blank" rel="noopener" tabindex="-1">OWASP Cheat Sheets de pagos y webhooks</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/wstg-busl.md" target="_blank" rel="noopener" tabindex="-1">OWASP WSTG, lógica de negocio</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-mcp-top10.md" target="_blank" rel="noopener" tabindex="-1">OWASP MCP Top 10</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-agentic-2026.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 Agentic 2026</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/owasp-llm-2026.md" target="_blank" rel="noopener" tabindex="-1">OWASP Top 10 LLM 2026</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/standard-webhooks-1.0.0.md" target="_blank" rel="noopener" tabindex="-1">Standard Webhooks 1.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/pci-dss.md" target="_blank" rel="noopener" tabindex="-1">PCI DSS 4.0.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/iso-iec-27002.md" target="_blank" rel="noopener" tabindex="-1">ISO/IEC 27002:2022</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-csf.md" target="_blank" rel="noopener" tabindex="-1">NIST CSF 2.0</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nist-ssdf-1.1.md" target="_blank" rel="noopener" tabindex="-1">NIST SSDF 1.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cis-controls-8.1.2.md" target="_blank" rel="noopener" tabindex="-1">CIS Controls 8.1</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cisa-secure-by-design.md" target="_blank" rel="noopener" tabindex="-1">CISA Secure by Design</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/slsa-1.2.md" target="_blank" rel="noopener" tabindex="-1">SLSA 1.2</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-scorecard-v5.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF Scorecard v5</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-best-practices.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF Best Practices</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/openssf-osps-baseline.md" target="_blank" rel="noopener" tabindex="-1">OpenSSF OSPS Baseline</a></li>
-            </ul>
-          </div>
-          <div class="marquee mx">
-            <ul>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpdppp.md" target="_blank" rel="noopener">Ley Federal de Protección de Datos Personales</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/reglamento-lfpdppp.md" target="_blank" rel="noopener">Reglamento de la Ley de Datos Personales</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpc.md" target="_blank" rel="noopener">Ley Federal de Protección al Consumidor</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-fintech.md" target="_blank" rel="noopener">Ley Fintech</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-sistemas-pagos.md" target="_blank" rel="noopener">Ley de Sistemas de Pagos</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-instituciones-credito.md" target="_blank" rel="noopener">Ley de Instituciones de Crédito</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpiorpi.md" target="_blank" rel="noopener">Ley contra el lavado de dinero (LFPIORPI)</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-comercio.md" target="_blank" rel="noopener">Código de Comercio</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cff.md" target="_blank" rel="noopener">Código Fiscal de la Federación</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-penal-federal.md" target="_blank" rel="noopener">Código Penal Federal</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-13-2017.md" target="_blank" rel="noopener">Circular 13/2017 de Banxico</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-14-2017.md" target="_blank" rel="noopener">Circular 14/2017 de Banxico, reglas del SPEI</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/disposiciones-ifpe.md" target="_blank" rel="noopener">Disposiciones Banxico y CNBV para fondos de pago electrónico</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nom-151.md" target="_blank" rel="noopener">NOM-151-SCFI-2016</a></li>
-            </ul>
-            <ul aria-hidden="true">
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpdppp.md" target="_blank" rel="noopener" tabindex="-1">Ley Federal de Protección de Datos Personales</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/reglamento-lfpdppp.md" target="_blank" rel="noopener" tabindex="-1">Reglamento de la Ley de Datos Personales</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpc.md" target="_blank" rel="noopener" tabindex="-1">Ley Federal de Protección al Consumidor</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-fintech.md" target="_blank" rel="noopener" tabindex="-1">Ley Fintech</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-sistemas-pagos.md" target="_blank" rel="noopener" tabindex="-1">Ley de Sistemas de Pagos</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/ley-instituciones-credito.md" target="_blank" rel="noopener" tabindex="-1">Ley de Instituciones de Crédito</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/lfpiorpi.md" target="_blank" rel="noopener" tabindex="-1">Ley contra el lavado de dinero (LFPIORPI)</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-comercio.md" target="_blank" rel="noopener" tabindex="-1">Código de Comercio</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/cff.md" target="_blank" rel="noopener" tabindex="-1">Código Fiscal de la Federación</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/codigo-penal-federal.md" target="_blank" rel="noopener" tabindex="-1">Código Penal Federal</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-13-2017.md" target="_blank" rel="noopener" tabindex="-1">Circular 13/2017 de Banxico</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/banxico-14-2017.md" target="_blank" rel="noopener" tabindex="-1">Circular 14/2017 de Banxico, reglas del SPEI</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/disposiciones-ifpe.md" target="_blank" rel="noopener" tabindex="-1">Disposiciones Banxico y CNBV para fondos de pago electrónico</a></li>
-              <li><a href="https://github.com/pagaqr/pagaqr/blob/main/docs/compliance/matriz/nom-151.md" target="_blank" rel="noopener" tabindex="-1">NOM-151-SCFI-2016</a></li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>
@@ -1116,6 +1151,77 @@
       if (visible && !raf) { measure(); t0 = performance.now(); raf = requestAnimationFrame(frame); }
     }, { threshold: 0.3 }).observe(flow);
     addEventListener('resize', measure);
+  })();
+</script>
+<script>
+  // Panel de los 34, luz en las tarjetas, barra de avance y brillo del botón principal.
+  (function () {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const panel = document.getElementById('normas');
+    if (panel) {
+      panel.querySelectorAll('.marquee').forEach(m => m.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', Math.min(i, 24))));
+      const btns = [...panel.querySelectorAll('.norms-count button')];
+      btns.forEach(b => b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        btns.forEach(x => x.setAttribute('aria-pressed', String(x === b && on)));
+        if (on) panel.dataset.focus = b.dataset.row; else delete panel.dataset.focus;
+      }));
+      if (!reduced) {
+        document.documentElement.classList.add('norms-anim');
+        const count = (el, end, d) => {
+          const t0 = performance.now();
+          (function step(t) {
+            const q = Math.min(1, Math.max(0, (t - t0) / d));
+            el.textContent = Math.round(end * (1 - Math.pow(1 - q, 3)));
+            if (q < 1) requestAnimationFrame(step);
+          })(t0);
+        };
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          panel.classList.add('play');
+          count(panel.querySelector('.norms-total'), 34, 1400);
+          panel.querySelectorAll('.norms-count b').forEach(b => count(b, +b.dataset.to, 1600));
+          setTimeout(() => panel.classList.add('go'), 1500);
+        }, { threshold: 0.3 });
+        introDone.then(() => io.observe(panel));
+      }
+    }
+
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('.stat, .sec .card, .norms, .learn .card').forEach(el => {
+        el.classList.add('lit');
+        const tilt = !reduced && el.classList.contains('stat');
+        el.addEventListener('pointermove', e => {
+          const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+          if (tilt) el.style.transform = `perspective(800px) rotateX(${((0.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - 0.5) * 6).toFixed(2)}deg) translateY(-4px)`;
+        });
+        if (tilt) el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+
+    const head = document.querySelector('header');
+    let raf = 0;
+    const progress = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      head.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(progress); }, { passive: true });
+    addEventListener('resize', progress);
+    progress();
+
+    const cta = document.querySelector('.hero .btn-primary');
+    if (cta && !reduced) {
+      const shine = () => {
+        if (document.hidden || cta.matches(':hover')) return;
+        cta.classList.add('shine');
+        setTimeout(() => cta.classList.remove('shine'), 900);
+      };
+      introDone.then(() => { setTimeout(shine, 800); setInterval(shine, 8000); });
+    }
   })();
 </script>
 <script type="module" src="fondo.js"></script>
