@@ -91,8 +91,12 @@
   .btn:active { transform: translateY(1px); }
   .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 20px rgba(10,132,255,.35); }
   .btn-primary:hover { background: #2b95ff; box-shadow: 0 8px 28px rgba(10,132,255,.5); }
-  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid rgba(255,255,255,.18); }
-  .btn-ghost:hover { background: rgba(255,255,255,.06); }
+  /* Los secundarios llevan su propia superficie para no perderse sobre el fondo. */
+  .btn-ghost {
+    background: #1a2030; color: #fff; border: 1px solid rgba(255,255,255,.28);
+    box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .btn-ghost:hover { background: #232a3d; border-color: rgba(255,255,255,.4); }
   .btn-sm { height: 40px; padding: 0 16px; font-size: 14px; }
   .btn .gh { width: 18px; height: 18px; flex: none; }
 
@@ -104,7 +108,7 @@
     margin: 0 0 20px; font-size: clamp(42px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800;
   }
   .grad { background: linear-gradient(100deg, #fff 10%, var(--blue2) 45%, var(--green) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink2); max-width: 560px; }
+  .lead { font-size: clamp(17px, 1.6vw, 20px); color: #c3cad8; max-width: 560px; }
   .lead b { color: var(--ink); font-weight: 600; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 28px; }
   .term {
@@ -1023,7 +1027,7 @@
 
       // Héroe: el texto se va hacia arriba y se apaga; el teléfono se inclina hacia atrás.
       const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 };
-      gsap.to('.hero-grid > div:first-child', { yPercent: -14, opacity: 0.2, ease: 'none', scrollTrigger: hero });
+      gsap.to('.hero-grid > div:first-child', { yPercent: -14, opacity: 0.6, ease: 'none', scrollTrigger: hero });
       gsap.to('#device', { y: -60, rotateX: 14, scale: 0.94, transformPerspective: 900, ease: 'none', scrollTrigger: hero });
 
       // El video crece hasta su tamaño mientras llega al centro.
