@@ -397,6 +397,9 @@
   #fondo { position: fixed; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
   .webgl #fondo { opacity: 1; }
   .webgl .sky { display: none; }
+  /* Las tarjetas tapan el fondo para que su texto se lea sin competir con los módulos. */
+  .webgl .card, .webgl .stat, .webgl .big, .webgl .note, .webgl .term, .webgl .device, .webgl .final { background-color: #0c0f17; }
+  .webgl .stat:hover, .webgl .sec .card:hover, .webgl .learn .card:hover { background-color: #11151e; }
 
   /* Con GSAP, ScrollTrigger mueve los bloques y la transición de CSS se apaga. */
   .gsap .rise { transition: none; }

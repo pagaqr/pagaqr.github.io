@@ -72,7 +72,7 @@ const fragmentShader = /* glsl */ `
     vec2 c = (vUv - vec2(0.5, 0.78)) * vec2(1.0, 1.5);
     float mask = smoothstep(0.95, 0.05, length(c)) * 0.75 + 0.25;
 
-    float lit = on * (0.07 + scan * 0.16) + glow * (0.12 + on * 0.4);
+    float lit = on * (0.04 + scan * 0.09) + glow * (0.08 + on * 0.3);
     float alpha = module(f, 0.38) * lit * (mask + glow * 0.8);
 
     // De azul a verde según el avance: el pedido pasa de pendiente a pagado.
@@ -82,7 +82,7 @@ const fragmentShader = /* glsl */ `
 
     // Rejilla muy tenue entre módulos.
     vec2 gl = abs(f - 0.5);
-    float line = smoothstep(0.5 - 1.0 / uCell, 0.5, max(gl.x, gl.y)) * 0.035 * mask;
+    float line = smoothstep(0.5 - 1.0 / uCell, 0.5, max(gl.x, gl.y)) * 0.02 * mask;
 
     vec3 color = uBg + vec3(line) + tint * alpha;
     gl_FragColor = vec4(color, 1.0);
